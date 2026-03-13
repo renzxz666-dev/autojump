@@ -1,0 +1,93 @@
+-- Services
+local Players = game:GetService("Players")
+local UIS = game:GetService("UserInputService")
+local player = Players.LocalPlayer
+
+-- Variables
+local autoJumpEnabled = false
+local jumpInterval = 0.07
+
+-- GUI
+local screenGui = Instance.new("ScreenGui")
+screenGui.ResetOnSpawn = false
+screenGui.Parent = player:WaitForChild("PlayerGui")
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0,120,0,40)
+frame.Position = UDim2.new(0.5,-60,0.55,0)
+frame.BackgroundColor3 = Color3.fromRGB(25,25,25) -- background item
+frame.BorderSizePixel = 0
+frame.Parent = screenGui
+
+local cornerFrame = Instance.new("UICorner")
+cornerFrame.CornerRadius = UDim.new(0,6)
+cornerFrame.Parent = frame
+
+-- Button
+local toggleBtn = Instance.new("TextButton")
+toggleBtn.Size = UDim2.new(1,-10,1,-10)
+toggleBtn.Position = UDim2.new(0,5,0,5)
+toggleBtn.BackgroundColor3 = Color3.fromRGB(0,170,255)
+toggleBtn.BorderSizePixel = 0
+toggleBtn.Text = "OFF"
+toggleBtn.TextColor3 = Color3.fromRGB(255,255,255) -- tulisan putih
+toggleBtn.Font = Enum.Font.GothamBold
+toggleBtn.TextSize = 13
+toggleBtn.Parent = frame
+
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0,6)
+corner.Parent = toggleBtn
+
+-- Toggle
+toggleBtn.MouseButton1Click:Connect(function()
+	autoJumpEnabled = not autoJumpEnabled
+	toggleBtn.Text = autoJumpEnabled and "ON" or "OFF"
+
+	if autoJumpEnabled then
+		while autoJumpEnabled do
+			if player.Character and player.Character:FindFirstChild("Humanoid") then
+				player.Character.Humanoid.Jump = true
+			end
+			wait(jumpInterval)
+		end
+	end
+end)
+
+-- Drag system
+local dragging = false
+local dragInput, startPos, startFramePos
+
+frame.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 
+	or input.UserInputType == Enum.UserInputType.Touch then
+		dragging = true
+		startPos = input.Position
+		startFramePos = frame.Position
+		
+		input.Changed:Connect(function()
+			if input.UserInputState == Enum.UserInputState.End then
+				dragging = false
+			end
+		end)
+	end
+end)
+
+frame.InputChanged:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseMovement 
+	or input.UserInputType == Enum.UserInputType.Touch then
+		dragInput = input
+	end
+end)
+
+UIS.InputChanged:Connect(function(input)
+	if input == dragInput and dragging then
+		local delta = input.Position - startPos
+		frame.Position = UDim2.new(
+			startFramePos.X.Scale,
+			startFramePos.X.Offset + delta.X,
+			startFramePos.Y.Scale,
+			startFramePos.Y.Offset + delta.Y
+		)
+	end
+end)
